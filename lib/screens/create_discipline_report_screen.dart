@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import '../discipline_catalog.dart';
 import '../services/discipline_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/storage.dart';
@@ -33,30 +34,9 @@ class _CreateDisciplineReportScreenState
   String? _category;
   String? _reportType;
   String? _status;
+  final Set<String> _selectedActions = {};
   File? _attachment;
   bool _submitting = false;
-
-  static const _categories = [
-    'Comportamiento',
-    'Asistencia',
-    'Respeto',
-    'Trabajo en clase',
-    'Otro',
-  ];
-
-  static const _reportTypes = [
-    'Incidente',
-    'Observación',
-    'Llamado de atención',
-    'Otro',
-  ];
-
-  static const _statuses = [
-    'Pendiente',
-    'En revisión',
-    'Escalado',
-    'Resuelto',
-  ];
 
   @override
   void dispose() {
@@ -119,7 +99,17 @@ class _CreateDisciplineReportScreenState
     if (_category == null || _reportType == null || _status == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Complete todos los campos'),
+          content: Text('Complete tipo, categoría y estado'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    if (_selectedActions.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Seleccione al menos una acción observada'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -143,6 +133,7 @@ class _CreateDisciplineReportScreenState
         category: _category!,
         reportType: _reportType!,
         status: _status!,
+        disciplineActions: _selectedActions.toList()..sort(),
         attachment: _attachment,
       );
 
@@ -186,7 +177,7 @@ class _CreateDisciplineReportScreenState
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const Text('Registrar incidente'),
+        title: const Text('Registrar disciplina'),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
         ),
@@ -245,6 +236,23 @@ class _CreateDisciplineReportScreenState
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                value: _reportType,
+                decoration: InputDecoration(
+                  labelText: 'Tipo *',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                ),
+                items: DisciplineCatalog.reportTypes
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                    .toList(),
+                onChanged: (v) => setState(() => _reportType = v),
+                validator: (v) => v == null ? 'Seleccione tipo' : null,
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
                 value: _category,
                 decoration: InputDecoration(
                   labelText: 'Categoría *',
@@ -254,28 +262,11 @@ class _CreateDisciplineReportScreenState
                   filled: true,
                   fillColor: Colors.white,
                 ),
-                items: _categories
+                items: DisciplineCatalog.categories
                     .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                     .toList(),
                 onChanged: (v) => setState(() => _category = v),
                 validator: (v) => v == null ? 'Seleccione categoría' : null,
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                value: _reportType,
-                decoration: InputDecoration(
-                  labelText: 'Tipo de reporte *',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                ),
-                items: _reportTypes
-                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                    .toList(),
-                onChanged: (v) => setState(() => _reportType = v),
-                validator: (v) => v == null ? 'Seleccione tipo' : null,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
@@ -288,11 +279,64 @@ class _CreateDisciplineReportScreenState
                   filled: true,
                   fillColor: Colors.white,
                 ),
-                items: _statuses
+                items: DisciplineCatalog.statuses
                     .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                     .toList(),
                 onChanged: (v) => setState(() => _status = v),
                 validator: (v) => v == null ? 'Seleccione estado' : null,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Acciones observadas *',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: Colors.grey.shade800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Al menos una (mismo catálogo que el libro web)',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: DisciplineCatalog.observedActions.map((action) {
+                    final sel = _selectedActions.contains(action);
+                    return FilterChip(
+                      label: Text(
+                        action,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: sel ? Colors.white : Colors.grey.shade800,
+                        ),
+                      ),
+                      selected: sel,
+                      onSelected: (v) {
+                        setState(() {
+                          if (v) {
+                            _selectedActions.add(action);
+                          } else {
+                            _selectedActions.remove(action);
+                          }
+                        });
+                      },
+                      selectedColor: AppTheme.primary,
+                      checkmarkColor: Colors.white,
+                      backgroundColor: Colors.grey.shade100,
+                    );
+                  }).toList(),
+                ),
               ),
               const SizedBox(height: 20),
               OutlinedButton.icon(
@@ -302,7 +346,7 @@ class _CreateDisciplineReportScreenState
                   color: AppTheme.primary,
                 ),
                 label: Text(
-                  _attachment != null ? 'Cambiar archivo adjunto' : 'Adjuntar foto',
+                  _attachment != null ? 'Cambiar archivo adjunto' : 'Adjuntar foto (opcional)',
                   style: const TextStyle(color: AppTheme.primary),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -314,63 +358,45 @@ class _CreateDisciplineReportScreenState
                 ),
               ),
               if (_attachment != null)
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
-                  duration: const Duration(milliseconds: 200),
-                  builder: (context, value, child) => Opacity(
-                    opacity: value,
-                    child: child,
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
                   ),
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 12),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.file(
+                          _attachment!,
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.cover,
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.file(
-                            _attachment!,
-                            width: 56,
-                            height: 56,
-                            fit: BoxFit.cover,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _attachment!.path.replaceAll(r'\', '/').split('/').last,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey.shade800,
+                            fontWeight: FontWeight.w500,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _attachment!.path.replaceAll(r'\', '/').split('/').last,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey.shade800,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () {
-                            HapticFeedback.mediumImpact();
-                            setState(() => _attachment = null);
-                          },
-                          icon: Icon(Icons.close, color: Colors.grey.shade600),
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.grey.shade200,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          HapticFeedback.mediumImpact();
+                          setState(() => _attachment = null);
+                        },
+                        icon: Icon(Icons.close, color: Colors.grey.shade600),
+                      ),
+                    ],
                   ),
                 ),
               const SizedBox(height: 32),
@@ -381,28 +407,28 @@ class _CreateDisciplineReportScreenState
                   child: ElevatedButton(
                     onPressed: _submitting ? null : _submit,
                     style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
+                      backgroundColor: AppTheme.primary,
+                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     child: _submitting
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          )
+                        : const Text(
+                            'Enviar reporte',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        )
-                      : const Text(
-                          'Enviar reporte',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
                   ),
                 ),
               ),

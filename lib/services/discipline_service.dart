@@ -16,9 +16,16 @@ class DisciplineService {
     required String category,
     required String reportType,
     required String status,
+    required List<String> disciplineActions,
     DateTime? date,
     File? attachment,
+    String subjectId = '',
+    String groupId = '',
+    String gradeLevelId = '',
   }) async {
+    if (disciplineActions.isEmpty) {
+      throw Exception('Debe indicar al menos una acción observada');
+    }
     final now = date ?? DateTime.now();
     final dateStr = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     final horaStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
@@ -36,6 +43,17 @@ class DisciplineService {
     request.fields['Status'] = status;
     request.fields['Description'] = description;
     request.fields['Category'] = category;
+    request.fields['DisciplineActionsJson'] = jsonEncode(disciplineActions);
+
+    if (subjectId.isNotEmpty) {
+      request.fields['SubjectId'] = subjectId;
+    }
+    if (groupId.isNotEmpty) {
+      request.fields['GroupId'] = groupId;
+    }
+    if (gradeLevelId.isNotEmpty) {
+      request.fields['GradeLevelId'] = gradeLevelId;
+    }
 
     if (attachment != null && await attachment.exists()) {
       final stream = http.ByteStream(attachment.openRead());

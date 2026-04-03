@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:vibration/vibration.dart';
 import 'package:confetti/confetti.dart';
 import '../models/scan_result.dart';
+import '../models/quick_discipline_action.dart';
 import '../models/student_risk.dart';
 import '../theme/app_theme.dart';
 import '../widgets/quick_incident_dialog.dart';
@@ -207,13 +208,29 @@ class _ResultScreenState extends State<ResultScreen> with TickerProviderStateMix
   }
 
   static const _quickActions = [
-    (label: 'Llegada tarde', category: 'Asistencia', reportType: 'Incidente', icon: Icons.schedule),
-    (label: 'Falta de respeto', category: 'Respeto', reportType: 'Incidente', icon: Icons.warning_amber),
-    (label: 'Uniforme incorrecto', category: 'Comportamiento', reportType: 'Incidente', icon: Icons.checkroom),
-    (label: 'Otro incidente', category: 'Otro', reportType: 'Incidente', icon: Icons.more_horiz),
+    QuickDisciplineAction(
+      label: 'Llegada tarde',
+      disciplineActions: ['Llegada fuera de la hora de entrada'],
+      icon: Icons.schedule,
+    ),
+    QuickDisciplineAction(
+      label: 'Falta de respeto',
+      disciplineActions: ['Uso de lenguaje inapropiado'],
+      icon: Icons.warning_amber,
+    ),
+    QuickDisciplineAction(
+      label: 'Uniforme incorrecto',
+      disciplineActions: ['Uniforme Inapropiado'],
+      icon: Icons.checkroom,
+    ),
+    QuickDisciplineAction(
+      label: 'Otro incidente',
+      disciplineActions: ['Otras acciones'],
+      icon: Icons.more_horiz,
+    ),
   ];
 
-  void _showQuickIncidentDialog(String category, String reportType, String label) {
+  void _showQuickIncidentDialog(String label, List<String> disciplineActions) {
     _countdownCancelled = true;
     HapticFeedback.mediumImpact();
     showDialog<void>(
@@ -222,9 +239,8 @@ class _ResultScreenState extends State<ResultScreen> with TickerProviderStateMix
       builder: (context) => QuickIncidentDialog(
         studentId: widget.result.studentId!,
         studentName: widget.result.studentName,
-        category: category,
-        reportType: reportType,
         label: label,
+        disciplineActions: disciplineActions,
         onSuccess: () {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
@@ -540,7 +556,7 @@ class _ResultScreenState extends State<ResultScreen> with TickerProviderStateMix
                               child: ElevatedButton.icon(
                                 onPressed: () {
                                   _countdownCancelled = true;
-                                  _showQuickIncidentDialog('Otro', 'Incidente', 'Registrar incidente');
+                                  _showQuickIncidentDialog('Registrar incidente', ['Otras acciones']);
                                 },
                                 icon: const Icon(Icons.add_circle_outline, size: 20),
                                 label: const Text('Registrar incidente'),
@@ -619,9 +635,8 @@ class _ResultScreenState extends State<ResultScreen> with TickerProviderStateMix
                                       child: InkWell(
                                         borderRadius: BorderRadius.circular(10),
                                         onTap: () => _showQuickIncidentDialog(
-                                          a.category,
-                                          a.reportType,
                                           a.label,
+                                          a.disciplineActions,
                                         ),
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(

@@ -36,6 +36,40 @@ class DisciplineDetailScreen extends StatelessWidget {
               _buildInfoCard(Icons.label_outline, 'Tipo', report.type),
               _buildInfoCard(Icons.info_outline, 'Estado', report.status),
             ]),
+            if (report.disciplineActions.isNotEmpty)
+              _buildSection('Acciones observadas', [
+                Card(
+                  elevation: 2,
+                  shadowColor: Colors.black.withValues(alpha: 0.06),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: report.disciplineActions
+                          .map(
+                            (a) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(Icons.check_circle_outline, size: 18, color: Colors.blue.shade700),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      a,
+                                      style: TextStyle(fontSize: 14, color: Colors.grey.shade800, height: 1.35),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                ),
+              ]),
             _buildSection('Profesor', [
               _buildInfoCard(Icons.person_outline, 'Registrado por', report.teacher),
               if (report.subjectName != null && report.subjectName!.isNotEmpty)

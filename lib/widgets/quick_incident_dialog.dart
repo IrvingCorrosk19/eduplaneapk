@@ -11,9 +11,9 @@ import '../utils/storage.dart';
 class QuickIncidentDialog extends StatefulWidget {
   final String studentId;
   final String studentName;
-  final String category;
-  final String reportType;
   final String label;
+  /// Al menos una etiqueta del catálogo (mismo texto que en el servidor).
+  final List<String> disciplineActions;
   final VoidCallback onSuccess;
   final VoidCallback onCancel;
 
@@ -21,9 +21,8 @@ class QuickIncidentDialog extends StatefulWidget {
     super.key,
     required this.studentId,
     required this.studentName,
-    required this.category,
-    required this.reportType,
     required this.label,
+    required this.disciplineActions,
     required this.onSuccess,
     required this.onCancel,
   });
@@ -105,7 +104,11 @@ class _QuickIncidentDialogState extends State<QuickIncidentDialog> {
 
       final teacherId = await Storage.getUserIdFromToken();
       if (teacherId == null || teacherId.isEmpty) {
-        throw Exception('No se pudo obtener el docente.');
+        throw Exception('No se pudo obtener el usuario.');
+      }
+
+      if (widget.disciplineActions.isEmpty) {
+        throw Exception('Acción disciplinaria no configurada.');
       }
 
       await DisciplineService.createDisciplineReport(
@@ -115,9 +118,10 @@ class _QuickIncidentDialogState extends State<QuickIncidentDialog> {
         description: _descController.text.trim().isEmpty
             ? widget.label
             : _descController.text.trim(),
-        category: widget.category,
-        reportType: widget.reportType,
+        category: 'Comportamiento',
+        reportType: 'Comentario',
         status: 'Pendiente',
+        disciplineActions: List<String>.from(widget.disciplineActions),
         attachment: _attachment,
       );
 

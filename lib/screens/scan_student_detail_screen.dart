@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/scan_result.dart';
+import '../models/quick_discipline_action.dart';
 import '../models/student_risk.dart';
 import '../theme/app_theme.dart';
 import '../widgets/quick_incident_dialog.dart';
@@ -17,10 +18,26 @@ class ScanStudentDetailScreen extends StatelessWidget {
   const ScanStudentDetailScreen({super.key, required this.result});
 
   static const _quickActions = [
-    (label: 'Llegada tarde', category: 'Asistencia', reportType: 'Incidente', icon: Icons.schedule),
-    (label: 'Falta de respeto', category: 'Respeto', reportType: 'Incidente', icon: Icons.warning_amber),
-    (label: 'Uniforme incorrecto', category: 'Comportamiento', reportType: 'Incidente', icon: Icons.checkroom),
-    (label: 'Otro incidente', category: 'Otro', reportType: 'Incidente', icon: Icons.more_horiz),
+    QuickDisciplineAction(
+      label: 'Llegada tarde',
+      disciplineActions: ['Llegada fuera de la hora de entrada'],
+      icon: Icons.schedule,
+    ),
+    QuickDisciplineAction(
+      label: 'Falta de respeto',
+      disciplineActions: ['Uso de lenguaje inapropiado'],
+      icon: Icons.warning_amber,
+    ),
+    QuickDisciplineAction(
+      label: 'Uniforme incorrecto',
+      disciplineActions: ['Uniforme Inapropiado'],
+      icon: Icons.checkroom,
+    ),
+    QuickDisciplineAction(
+      label: 'Otro incidente',
+      disciplineActions: ['Otras acciones'],
+      icon: Icons.more_horiz,
+    ),
   ];
 
   void _openHistory(BuildContext context) {
@@ -39,9 +56,8 @@ class ScanStudentDetailScreen extends StatelessWidget {
 
   void _showQuickIncident(
     BuildContext context, {
-    required String category,
-    required String reportType,
     required String label,
+    required List<String> disciplineActions,
   }) {
     if (result.studentId == null) return;
     HapticFeedback.mediumImpact();
@@ -51,9 +67,8 @@ class ScanStudentDetailScreen extends StatelessWidget {
       builder: (ctx) => QuickIncidentDialog(
         studentId: result.studentId!,
         studentName: result.studentName,
-        category: category,
-        reportType: reportType,
         label: label,
+        disciplineActions: disciplineActions,
         onSuccess: () {
           Navigator.pop(ctx);
           ScaffoldMessenger.of(context).showSnackBar(
@@ -220,9 +235,8 @@ class ScanStudentDetailScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       onTap: () => _showQuickIncident(
                         context,
-                        category: a.category,
-                        reportType: a.reportType,
                         label: a.label,
+                        disciplineActions: a.disciplineActions,
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

@@ -144,6 +144,7 @@ class _DisciplineHistoryScreenState extends State<DisciplineHistoryScreen>
 
   IconData _iconForCategory(String category) {
     final c = category.toLowerCase();
+    if (c.contains('rendimiento')) return Icons.trending_up;
     if (c.contains('asistencia')) return Icons.schedule;
     if (c.contains('respeto')) return Icons.gavel;
     if (c.contains('comportamiento')) return Icons.psychology;
@@ -157,6 +158,7 @@ class _DisciplineHistoryScreenState extends State<DisciplineHistoryScreen>
     if (s.contains('pendiente')) return Colors.amber;
     if (s.contains('resuelt')) return Colors.green;
     if (s.contains('revisión')) return Colors.blue;
+    if (s.contains('en revisión')) return Colors.blue;
     return Colors.grey;
   }
 
